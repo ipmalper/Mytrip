@@ -1,12 +1,14 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using MyTrip.Application.UseCases.Auth;
+using ErrorOr;
+using MyTrip.API.Controllers.Base;
 
 namespace MyTrip.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class AuthController : ControllerBase
+    public class AuthController : ApiControllerBase
     {
         private readonly LoginHandler _handler;
 
@@ -17,8 +19,13 @@ namespace MyTrip.API.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginCommand command)
         {
-            var token = await _handler.HandleAsync(command);
-            return Ok(new { token });
+            var result = await _handler.HandleAsync(command);
+
+            if (result.IsError)
+                return HandleFailure(result);
+
+            // Éxito
+            return Ok(new { token = result.Value });
         }
     }
 }

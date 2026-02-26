@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using ErrorOr;
+using MyTrip.Application.Common.Errors;
 using MyTrip.Application.Interfaces.Repositories;
 using MyTrip.Domain.Entities;
 using MyTrip.Domain.Exceptions;
@@ -28,42 +30,47 @@ namespace MyTrip.Application.UseCases.ScheduleTrip
             _auditRepository = auditLogRepository;
         }
 
-        public async Task<Guid> HandleAsync(ScheduleTripCommand command)
+        public async Task<ErrorOr<Guid>> HandleAsync(ScheduleTripCommand command)
         {
             // 1️⃣ Validar niño
             var child = await _childRepository.GetByIdAsync(command.ChildId);
-            if (child == null || !child.IsActive)
-                throw new DomainException("Child not found or inactive.");
+            if (child == null)
+                return Errors.Trip.ChildNotFound;
 
-            // 2️⃣ Validar duplicidad de viaje
+            if (!child.IsActive)
+                return Errors.Trip.ChildInactive;
+
+            // 2. Validar duplicidad de viaje
             var existsTrip = await _tripRepository
                 .ExistsForChildAtAsync(command.ChildId, command.ScheduledDateTime);
 
             if (existsTrip)
-                throw new DomainException("Child already has a scheduled trip at this time.");
+                return Errors.Trip.DuplicateTrip;
 
-            // 3️⃣ Obtener conductor disponible
+            // 3. Obtener conductor disponible
             var driver = await _driverRepository.GetAvailableDriverAsync();
             if (driver == null || !driver.CredentialsValid)
-                throw new DomainException("No available driver.");
+                return Errors.Trip.NoDriverAvailable;
 
-            // 4️⃣ Crear entidad Trip
+            // 4. Crear entidad Trip (asumiendo que el constructor acepta estos parámetros)
             var trip = new Trip(
                 child.Id,
                 driver.Id,
                 command.ScheduledDateTime
             );
-        
-            // 5️⃣ Persistir
+
+            // 5. Persistir
             await _tripRepository.AddAsync(trip);
 
+            // 6. Auditoría
             await _auditRepository.AddAsync(
-            new AuditLog(
-                "TripScheduled",
-                $"Trip {trip.Id} scheduled for child {trip.ChildId}"
-    )
-);
-            // 6️⃣ Retornar resultado
+                new AuditLog(
+                    "TripScheduled",
+                    $"Trip {trip.Id} scheduled for child {trip.ChildId}"
+                )
+            );
+
+            // 7. Retornar el ID del viaje (éxito)
             return trip.Id;
         }
     }

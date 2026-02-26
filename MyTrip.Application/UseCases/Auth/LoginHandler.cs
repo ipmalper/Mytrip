@@ -5,6 +5,8 @@ using System.Text;
 using System.Threading.Tasks;
 using MyTrip.Application.Common.Interfaces;
 using MyTrip.Application.Interfaces.Repositories;
+using ErrorOr;
+using MyTrip.Application.Common.Errors;
 
 namespace MyTrip.Application.UseCases.Auth
 {
@@ -24,19 +26,20 @@ namespace MyTrip.Application.UseCases.Auth
             _jwtProvider = jwtProvider;
         }
 
-        public async Task<string> HandleAsync(LoginCommand command)
+        public async Task<ErrorOr<string>> HandleAsync(LoginCommand command)
         {
             var user = await _repository.GetByEmailAsync(command.Email);
 
             if (user is null)
-                throw new UnauthorizedAccessException("Credenciales inválidas.");
+                return Errors.Authentication.InvalidCredentials;
 
             var isValid = _hasher.Verify(command.Password, user.PasswordHash);
 
             if (!isValid)
-                throw new UnauthorizedAccessException("Credenciales inválidas.");
-
-            return _jwtProvider.GenerateToken(user);
+                return Errors.Authentication.InvalidCredentials;
+            
+            var token = _jwtProvider.GenerateToken(user);
+            return token;
         }
     }
 }

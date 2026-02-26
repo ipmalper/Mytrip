@@ -21,11 +21,7 @@ namespace MyTrip.Domain.Entities
 
         public User(string fullName, string email, string passwordHash, UserRole role)
         {
-            if (string.IsNullOrWhiteSpace(email))
-                throw new ArgumentException("Email is required.", nameof(email));
-            if (string.IsNullOrWhiteSpace(passwordHash))
-                throw new ArgumentException("Password hash is required.", nameof(passwordHash));
-
+           
             Id = Guid.NewGuid();
             FullName = fullName;
             Email = email;
