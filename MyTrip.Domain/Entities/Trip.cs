@@ -1,14 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using ErrorOr;
 using MyTrip.Domain.Enums;
 using MyTrip.Domain.Exceptions;
+using Ardalis.SmartEnum;
 
 namespace MyTrip.Domain.Entities
 {
-    public class Trip
+    public class Trip 
     {
         public Guid Id { get; private set; }
         public Guid ChildId { get; private set; }
@@ -27,6 +24,18 @@ namespace MyTrip.Domain.Entities
             ScheduledDateTime = scheduledDateTime;
             Status = TripStatus.Scheduled;
             CreatedAt = DateTime.UtcNow;
+        }
+        public ErrorOr<Success> ChangeStatus(TripStatus newStatus)
+        {
+            if (!Status.CanTransitionTo(newStatus))
+            {
+                return Error.Validation(
+                    code: "Trip.InvalidStatusTransition",
+                    description: $"No se puede transicionar de {Status.Name} a {newStatus.Name}");
+            }
+
+            Status = newStatus;
+            return Result.Success;  
         }
         public static Trip ReconstruirDesdeBD(
             Guid id,

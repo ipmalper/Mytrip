@@ -1,8 +1,9 @@
-﻿using System;
+﻿ using System;
 using Dapper;
 using MyTrip.Application.Interfaces.Repositories;
 using MyTrip.Domain.Entities;
 using MyTrip.Infrastructure.Persistence;
+using MyTrip.Domain.Enums;
 
 namespace MyTrip.Infrastructure.Repositories
 {
@@ -58,8 +59,8 @@ namespace MyTrip.Infrastructure.Repositories
                 return null;
 
             // Convierte Status de string a enum
-            if (!Enum.TryParse<TripStatus>(result.Status, out TripStatus status))
-                throw new Exception("Invalid status from DB");
+            if (!TripStatus.TryFromName(result.Status, out TripStatus status))
+                throw new Exception($"Invalid status value from DB: {result.Status}");
 
             return Trip.ReconstruirDesdeBD(
                 id: result.Id,

@@ -24,7 +24,6 @@ namespace MyTrip.Domain.Entities
         }
 
         // Método especial para cuando viene de la BASE DE DATOS
-        // (lo hacemos internal o public según donde esté el repositorio)
         public static Child Reconstruct(
             Guid id,
             Guid parentId,
@@ -34,7 +33,7 @@ namespace MyTrip.Domain.Entities
         {
             return new Child
             {
-                Id = id,                           // ← Usamos el Id real de la BD
+                Id = id,                          
                 ParentId = parentId,
                 FullName = fullName ?? throw new ArgumentNullException(nameof(fullName)),
                 PickupAddress = pickupAddress ?? throw new ArgumentNullException(nameof(pickupAddress)),

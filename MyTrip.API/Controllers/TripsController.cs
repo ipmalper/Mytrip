@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Mvc;
 using MyTrip.API.Contracts.Requests;
 using MyTrip.API.Contracts.Responses;
-using MyTrip.Application.Interfaces.Repositories;
 using MyTrip.Application.UseCases.ConfirmPickup;
 using MyTrip.Application.UseCases.ScheduleTrip;
 using MyTrip.Domain.ValueObjects;

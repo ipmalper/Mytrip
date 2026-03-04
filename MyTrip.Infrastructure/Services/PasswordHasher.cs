@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using MyTrip.Application.Common.Interfaces;
+﻿using MyTrip.Application.Common.Interfaces;
 
 namespace MyTrip.Infrastructure.Services
 {

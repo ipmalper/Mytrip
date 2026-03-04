@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using MyTrip.Domain.Enums;
+﻿using MyTrip.Domain.Enums;
 
 namespace MyTrip.Domain.Entities
 {
@@ -50,10 +45,6 @@ namespace MyTrip.Domain.Entities
                 IsActive = isActive,
                 CreatedAt = createdAt
             };
-        }
-        public void Deactivate()
-        {
-            IsActive = false;
         }
     }
 }
