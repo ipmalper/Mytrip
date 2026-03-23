@@ -10,6 +10,8 @@ using MyTrip.Infrastructure.Settings;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using MyTrip.Application.UseCases.Auth;
+using MyTrip.Application.Common.Authorization;
+using Microsoft.AspNetCore.Authorization;
 var builder = WebApplication.CreateBuilder(args);
 
 
@@ -25,6 +27,7 @@ builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<IJwtProvider, JwtProvider>();
+
 
 builder.Services.AddScoped<LoginHandler>();
 builder.Services.AddScoped<ScheduleTripHandler>();
@@ -46,9 +49,15 @@ builder.Services.AddAuthentication("Bearer")
                 Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Secret"]))
         };
     });
-
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(TripAuthorizationPolicy.MustOwnTrip, policy =>
+        policy.Requirements.Add(new MustOwnTripRequirement()));
+});
+// Registrar el handler de autorización
+builder.Services.AddScoped<IAuthorizationHandler, MustOwnTripHandler>();
 builder.Services.AddSwaggerGen();
+builder.Services.AddHttpContextAccessor();
 var app = builder.Build();
 
 app.UseExceptionHandler(appError =>

@@ -17,10 +17,12 @@ namespace MyTrip.API.Controllers
         }
         [Authorize(Roles = "Admin")]
         [HttpGet("audit-logs")]
-        public async Task<IActionResult> GetLogs()
+        public async Task<IActionResult> GetLogs(int pageSize = 20, DateTime? lastCreatedAt = null)
         {
-            var logs = await _auditRepository.GetAllAsync();
-            return Ok(logs);
+            var logs = await _auditRepository.GetPagesAsync(pageSize, lastCreatedAt);
+
+            var nextCursor = logs.Any() ? logs.Last().CreatedAt : (DateTime?)null;
+            return Ok(new { logs, nextCursor });
         }
     }
 }

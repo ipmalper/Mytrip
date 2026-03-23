@@ -10,6 +10,6 @@ namespace MyTrip.Application.Interfaces.Repositories
     public interface IAuditLogRepository
     {
         Task AddAsync(AuditLog log);
-        Task<IEnumerable<AuditLog>> GetAllAsync();
+        Task<IEnumerable<AuditLog>> GetPagesAsync(int pageSize, DateTime? lastCreatedAt);
     }
 }

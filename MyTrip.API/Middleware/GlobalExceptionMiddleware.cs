@@ -23,11 +23,33 @@ public class GlobalExceptionMiddleware
             {
                 await _next(context);
             }
-            catch (Exception ex)
+
+        catch (MyTrip.Domain.Exceptions.DomainException ex)
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+
+            await context.Response.WriteAsJsonAsync(new
             {
-                await HandleExceptionAsync(context, ex);
-            }
+                title = "Operación no permitida",
+                status = 403,
+                detail = ex.Message,
+                instance = context.Request.Path
+            });
         }
+        catch (Exception ex)
+        {
+            context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+
+            await context.Response.WriteAsJsonAsync(new
+            {
+                title = "Error inesperado",
+                status = 500,
+                detail = "Ocurrió un error inesperado. Intente más tarde.",
+                instance = context.Request.Path
+            });
+        }
+    }
+    
 
         private Task HandleExceptionAsync(HttpContext context, Exception ex)
         {

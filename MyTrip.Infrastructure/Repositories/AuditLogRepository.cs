@@ -30,12 +30,13 @@ namespace MyTrip.Infrastructure.Repositories
                 commandType: CommandType.StoredProcedure);
         }
 
-        public async Task<IEnumerable<AuditLog>> GetAllAsync()
+        public async Task<IEnumerable<AuditLog>> GetPagesAsync(int pageSize, DateTime? lastCreatedAt)
         {
             using var connection = _context.CreateConnection();
 
             return await connection.QueryAsync<AuditLog>(
-                "sp_AuditLogs_GetAll",
+                "sp_AuditLogs_GetPaged",
+                new { pageSize, lastCreatedAt },
                 commandType: CommandType.StoredProcedure);
         }
     }

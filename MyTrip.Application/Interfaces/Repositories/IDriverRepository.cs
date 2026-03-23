@@ -10,5 +10,6 @@ namespace MyTrip.Application.Interfaces.Repositories
     public interface IDriverRepository
     {
         Task<Driver?> GetAvailableDriverAsync();
+        Task<Driver?> GetByUserIdAsync(Guid userId);
     }
 }

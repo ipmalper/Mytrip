@@ -24,5 +24,13 @@ namespace MyTrip.Infrastructure.Repositories
                 "sp_Drivers_GetAvailable",
                 commandType: System.Data.CommandType.StoredProcedure);
         }
+
+        public async Task<Driver?> GetByUserIdAsync(Guid userId)
+        {
+            using var connection = _context.CreateConnection();
+            return await connection.QueryFirstOrDefaultAsync<Driver>(
+                "SELECT * FROM Drivers WHERE UserId = @UserId",
+                new { UserId = userId });
+        }
     }
 }
