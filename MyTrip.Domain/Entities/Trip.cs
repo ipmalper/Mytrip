@@ -7,7 +7,7 @@ using MyTrip.Domain.Enums;
 using MyTrip.Domain.Exceptions;
 
 namespace MyTrip.Domain.Entities
-{
+{ 
     public class Trip
     {
         public Guid Id { get; private set; }
